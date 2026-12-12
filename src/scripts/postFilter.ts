@@ -7,6 +7,7 @@ export type PostFilterOptions = {
 };
 
 export function initPostFilter(options: PostFilterOptions): void {
+    const key = options.buttonAttr.replace("data-", "");
     const summary = document.getElementById(options.summaryId);
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(`[${options.buttonAttr}]`));
     const cards = Array.from(document.querySelectorAll<HTMLElement>(`[${options.cardAttr}]`));
@@ -46,9 +47,20 @@ export function initPostFilter(options: PostFilterOptions): void {
 
     buttons.forEach((button) => {
         button.addEventListener("click", () => {
-            applyFilter(button.getAttribute(options.buttonAttr) ?? "all");
+            const value = button.getAttribute(options.buttonAttr) ?? "all";
+            const url = new URL(location.href);
+            if (value === "all") url.searchParams.delete(key);
+            else url.searchParams.set(key, value);
+            if (url.href !== location.href) history.pushState(null, "", url);
+            applyFilter(value);
         });
     });
 
-    applyFilter("all");
+    const restore = () => {
+        const value = new URLSearchParams(location.search).get(key);
+        const valid = buttons.some(button => button.getAttribute(options.buttonAttr) === value);
+        applyFilter(value && valid ? value : "all");
+    };
+    window.addEventListener("popstate", restore);
+    restore();
 }

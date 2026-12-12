@@ -1,4 +1,5 @@
 ---
+topic: 信奥备考
 title: CSP初赛-基础数论专题
 date: 2023-09-03
 tags:

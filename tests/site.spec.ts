@@ -17,7 +17,11 @@ test("all generated routes respond successfully", async ({ request }) => {
 
     const sitemap = await sitemapResponse.text();
     const routes = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
-    expect(routes).toHaveLength(29);
+    const posts = await (await request.get("/search.json")).json() as { url: string }[];
+    expect(posts.length).toBeGreaterThan(0);
+    for (const path of ["/", "/posts/", "/posts/topic/", "/posts/tags/", ...posts.map(post => post.url)]) {
+        expect(routes).toContain(path.replace(/\/?$/, "/"));
+    }
 
     for (const route of [...routes, "/rss.xml", "/search.json", "/favicon.svg"]) {
         const response = await request.get(route);
@@ -50,6 +54,10 @@ test("search is keyboard accessible and searches article bodies", async ({ page 
 
     const input = page.getByRole("searchbox", { name: "搜索文章内容、标签或专栏" });
     await expect(input).toBeFocused();
+    await input.fill("Transformer");
+    await expect(page.locator("#search_results a").first()).toContainText("从零手撕Transformer");
+    await input.fill("TRANSFORMERS_OFFLINE");
+    await expect(page.locator("#search_results a").first()).toContainText("mem0");
     await input.fill("FastMCP");
 
     const matches = page.locator("#search_results a");
@@ -128,18 +136,30 @@ test("theme toggle switches, persists and reflects its state", async ({ page }) 
 });
 
 test("post filters expose their active state", async ({ page }) => {
+    const posts = await (await page.request.get("/search.json")).json() as { tags: string[], topic: string }[];
+    const count = posts.filter(post => post.tags.includes("AI底层")).length;
     await page.goto("/posts/tags/");
     const tag = page.getByRole("button", { name: "AI底层" });
     await tag.click();
     await expect(tag).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#tag-summary")).toHaveText("当前标签：AI底层，共 6 篇");
-    await expect(page.locator('[data-post-tags]:not([hidden])')).toHaveCount(6);
+    await expect(page.locator("#tag-summary")).toHaveText(`当前标签：AI底层，共 ${count} 篇`);
+    await page.reload();
+    await expect(tag).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-post-tags]:not([hidden])')).toHaveCount(count);
 
     await page.goto("/posts/topic/");
     const topic = page.getByRole("button", { name: "log" });
     await topic.click();
     await expect(topic).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#topic-summary")).toHaveText("当前主题：log，共 5 篇");
+    await expect(page.locator("#topic-summary")).toHaveText(`当前专栏：log，共 ${posts.filter(post => post.topic === "log").length} 篇`);
+});
+
+test("series follows reading order", async ({ page }) => {
+    await page.goto("/posts/topic/?topic=Transformer%20入门");
+    await page.locator("[data-post-topic]:visible").first().click();
+    await expect(page).toHaveURL(/2026-08-10\/?$/);
+    await page.getByRole("link", { name: /下一篇/ }).click();
+    await expect(page).toHaveURL(/2026-08-11\/?$/);
 });
 
 test("article presentation preserves lists, images, and mobile math", async ({ page }) => {

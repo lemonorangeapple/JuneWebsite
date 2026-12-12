@@ -137,14 +137,19 @@ import { Icon } from "astro-icon/components";
                 }
 
                 const term = query.trim().toLocaleLowerCase("zh-CN");
+                const score = (post: SearchPost): number => {
+                    const includes = (value: string) => value.toLowerCase().includes(term);
+                    if (post.title.toLowerCase() === term) return 5;
+                    if (includes(post.title)) return 4;
+                    if (post.tags.some(includes) || includes(post.topic)) return 3;
+                    if (includes(post.description)) return 2;
+                    return includes(post.content) ? 1 : 0;
+                };
                 const matched = term
-                    ? posts.filter((post) => [
-                          post.title,
-                          post.description,
-                          post.topic,
-                          ...post.tags,
-                          post.content,
-                      ].join(" ").toLocaleLowerCase("zh-CN").includes(term))
+                    ? posts.map(post => ({ post, rank: score(post) }))
+                        .filter(item => item.rank > 0)
+                        .sort((a, b) => b.rank - a.rank)
+                        .map(item => item.post)
                     : posts;
 
                 if (matched.length) {

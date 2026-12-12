@@ -29,7 +29,7 @@ const toPlainText = (markdown: string) =>
         .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
         .replace(/^\s*(```|~~~).*$/gm, " ")
         .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
-        .replace(/[*_`~|]/g, "")
+        .replace(/[*`~|]/g, "")
         .replace(/\s+/g, " ")
         .trim();
 

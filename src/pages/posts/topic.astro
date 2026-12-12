@@ -23,7 +23,7 @@ const topics = [...new Set(posts.map((post) => post.topic).filter(Boolean))].sor
         <div id="topic-summary" class="text-body-medium text-on-surface-variant" role="status" aria-live="polite"></div>
     </header>
     <div class="m3-post-grid">
-        {posts.map((post) => (
+        {posts.slice().reverse().map((post) => (
             <PostCard post={post} showTopic attrs={{ "data-post-topic": post.topic }} />
         ))}
     </div>
@@ -34,7 +34,7 @@ const topics = [...new Set(posts.map((post) => post.topic).filter(Boolean))].sor
             buttonAttr: "data-topic",
             cardAttr: "data-post-topic",
             summaryId: "topic-summary",
-            noun: "主题",
+            noun: "专栏",
             matchMode: "equals",
         });
     </script>

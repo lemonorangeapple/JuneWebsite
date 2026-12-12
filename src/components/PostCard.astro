@@ -13,7 +13,7 @@ const { post, showTopic = false, attrs = {} } = Astro.props;
 <a href={post.url} {...attrs} class="m3-card m3-card--outlined m3-card--interactive m3-post-card">
     <p class="m3-post-card__meta">
         <time datetime={post.date}>{post.date}</time>
-        {showTopic && post.topic && <span> · 主题：{post.topic}</span>}
+        {showTopic && post.topic && <span> · 专栏：{post.topic}</span>}
     </p>
     <h2 class="m3-post-card__title">{post.title}</h2>
     {post.description && <p class="m3-post-card__description">{post.description}</p>}

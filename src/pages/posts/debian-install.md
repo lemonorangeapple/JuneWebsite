@@ -1,4 +1,5 @@
 ---
+topic: 部署实践
 title: "#260417 本人debian的安装及配置分享"
 date: 2026-04-17
 tags:

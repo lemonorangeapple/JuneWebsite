@@ -1,4 +1,5 @@
 ---
+topic: 信奥备考
 title: CSP初赛-常用库函数专题
 date: 2023-08-11
 tags:

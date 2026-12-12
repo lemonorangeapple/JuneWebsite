@@ -1,4 +1,5 @@
 ---
+topic: 信奥备考
 title: CSP初赛-排列组合专题
 date: 2023-08-09
 tags:

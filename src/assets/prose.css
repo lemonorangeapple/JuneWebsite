@@ -1,4 +1,6 @@
 /* Markdown article body. Block spacing is owned by the container so authors never write margins. */
+.post-content h2[id] { scroll-margin-top: 6rem; }
+
 .post-content {
     width: 100%;
     max-width: 100%;

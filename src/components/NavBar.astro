@@ -9,9 +9,10 @@ const decode = (segment: string): string => {
     }
 };
 
+const labels: Record<string, string> = { posts: "文章", tags: "标签", topic: "专栏" };
 const segments = Astro.url.pathname.split("/").filter(Boolean);
 const crumbs = segments.map((segment, index) => ({
-    label: decode(segment),
+    label: labels[segment] ?? decode(segment),
     href: `/${segments.slice(0, index + 1).join("/")}/`,
 }));
 const isHome = crumbs.length === 0;
